@@ -44,20 +44,59 @@ ipcMain.handle('dialog:openFile', async () => {
   const result = await dialog.showOpenDialog({
     properties: ['openFile'],
     filters: [
-      { name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'gif', 'bmp'] }
+      { name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'] }
     ]
   });
-  
-  if (!result.canceled && result.filePaths.length > 0) {
-    const filePath = result.filePaths[0];
-    const imageData = fs.readFileSync(filePath);
-    return {
-      path: filePath,
-      data: imageData.toString('base64')
-    };
+
+  if (result.canceled || result.filePaths.length === 0) {
+    return { canceled: true };
   }
-  
-  return null;
+
+  const filePath = result.filePaths[0];
+  const data = fs.readFileSync(filePath, { encoding: 'base64' });
+
+  return { canceled: false, data, filePath };
+});
+
+ipcMain.handle('dialog:openDirectory', async () => {
+  const result = await dialog.showOpenDialog({
+    properties: ['openDirectory']
+  });
+
+  if (result.canceled || result.filePaths.length === 0) {
+    return { canceled: true };
+  }
+
+  const dirPath = result.filePaths[0];
+  const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'];
+
+  // Read all files in directory
+  const allFiles = fs.readdirSync(dirPath);
+
+  // Filter for image files only
+  const imageFiles = allFiles
+    .filter(file => {
+      const ext = path.extname(file).toLowerCase();
+      return imageExtensions.includes(ext);
+    })
+    .map(file => path.join(dirPath, file))
+    .sort(); // Sort alphabetically
+
+  return {
+    canceled: false,
+    dirPath,
+    imageFiles
+  };
+});
+
+// Load a specific image file
+ipcMain.handle('file:loadImage', async (event, filePath) => {
+  try {
+    const data = fs.readFileSync(filePath, { encoding: 'base64' });
+    return { success: true, data, filePath };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
 });
 
 ipcMain.handle('dialog:saveFile', async (event, imageData) => {

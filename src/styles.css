@@ -27,6 +27,11 @@ header {
   border-bottom: 2px solid #333;
 }
 
+.header-buttons {
+  display: flex;
+  gap: 10px;
+}
+
 h1 {
   font-size: 24px;
   font-weight: 600;
@@ -71,6 +76,66 @@ h3 {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+/* Image Navigation */
+.image-navigation {
+  background: #2a2a2a;
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+.nav-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #aaa;
+}
+
+.nav-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.image-slider {
+  flex: 1;
+  height: 6px;
+  background: #1a1a1a;
+  border-radius: 3px;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+.image-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: #4a9eff;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.image-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: #4a9eff;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-secondary {
+  background: #3a3a3a;
+  white-space: nowrap;
+}
+
+.btn-secondary:hover {
+  background: #4a4a4a;
 }
 
 main {

@@ -11,7 +11,11 @@ const createAppState = () => ({
     lumaDitherStrength: 1.5,
     chromaDitherStrength: 0.8,
     postQuantBlurStrength: 0.5
-  }
+  },
+  // Directory mode state
+  directoryMode: false,
+  imageFiles: [],
+  currentImageIndex: 0
 });
 
 let appState = createAppState();
@@ -19,6 +23,7 @@ let appState = createAppState();
 // DOM elements
 const elements = {
   loadImageBtn: document.getElementById('loadImageBtn'),
+  loadDirectoryBtn: document.getElementById('loadDirectoryBtn'),
   applyBtn: document.getElementById('applyBtn'),
   saveBtn: document.getElementById('saveBtn'),
   resetBtn: document.getElementById('resetBtn'),
@@ -28,6 +33,13 @@ const elements = {
   bandedPlaceholder: document.getElementById('bandedPlaceholder'),
   statusMessage: document.getElementById('statusMessage'),
   processingIndicator: document.getElementById('processingIndicator'),
+  // Navigation elements
+  imageNavigation: document.getElementById('imageNavigation'),
+  imageCounter: document.getElementById('imageCounter'),
+  currentImageName: document.getElementById('currentImageName'),
+  imageSlider: document.getElementById('imageSlider'),
+  prevImageBtn: document.getElementById('prevImageBtn'),
+  nextImageBtn: document.getElementById('nextImageBtn'),
   sliders: {
     kLuma: document.getElementById('kLumaSlider'),
     kChromaRatio: document.getElementById('kChromaRatioSlider'),
@@ -100,25 +112,19 @@ const clearCanvas = (canvas, placeholder) => {
   placeholder.classList.remove('hidden');
 };
 
-// Image loading
-const loadImage = async () => {
-  try {
-    const result = await window.electronAPI.openFile();
-    
-    if (!result) {
-      return;
-    }
-    
+// Load image from base64 data
+const loadImageFromData = (base64Data, filePath = null) => {
+  return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
       // Create canvas to extract ImageData
       const tempCanvas = document.createElement('canvas');
       tempCanvas.width = img.width;
       tempCanvas.height = img.height;
-      
+
       const ctx = tempCanvas.getContext('2d');
       ctx.drawImage(img, 0, 0);
-      
+
       appState.originalImageData = ctx.getImageData(0, 0, img.width, img.height);
       appState.bandedImageData = null;
 
@@ -126,21 +132,129 @@ const loadImage = async () => {
       clearCanvas(elements.bandedCanvas, elements.bandedPlaceholder);
 
       updateButtonStates();
+
+      // Update navigation display if in directory mode
+      if (appState.directoryMode && filePath) {
+        const fileName = filePath.split(/[\\/]/).pop();
+        elements.currentImageName.textContent = fileName;
+        elements.imageCounter.textContent = `Image ${appState.currentImageIndex + 1} of ${appState.imageFiles.length}`;
+      }
+
       showStatus('Image loaded successfully', 'success');
 
       // Auto-apply banding with default parameters
       debouncedApplyBanding();
+      resolve();
     };
-    
+
     img.onerror = () => {
       showStatus('Failed to load image', 'error');
+      reject(new Error('Failed to load image'));
     };
-    
-    img.src = `data:image/png;base64,${result.data}`;
+
+    img.src = `data:image/png;base64,${base64Data}`;
+  });
+};
+
+// Single image loading
+const loadImage = async () => {
+  try {
+    const result = await window.electronAPI.openFile();
+
+    if (result.canceled) {
+      return;
+    }
+
+    // Exit directory mode
+    appState.directoryMode = false;
+    appState.imageFiles = [];
+    appState.currentImageIndex = 0;
+    elements.imageNavigation.style.display = 'none';
+
+    await loadImageFromData(result.data, result.filePath);
   } catch (error) {
     console.error('Error loading image:', error);
     showStatus('Error loading image', 'error');
   }
+};
+
+// Directory loading
+const loadDirectory = async () => {
+  try {
+    const result = await window.electronAPI.openDirectory();
+
+    if (result.canceled || !result.imageFiles || result.imageFiles.length === 0) {
+      if (!result.canceled) {
+        showStatus('No images found in directory', 'error');
+      }
+      return;
+    }
+
+    // Enter directory mode
+    appState.directoryMode = true;
+    appState.imageFiles = result.imageFiles;
+    appState.currentImageIndex = 0;
+
+    // Show navigation controls
+    elements.imageNavigation.style.display = 'block';
+    elements.imageSlider.max = appState.imageFiles.length - 1;
+    elements.imageSlider.value = 0;
+
+    // Load first image
+    await loadImageAtIndex(0);
+
+    showStatus(`Loaded directory with ${appState.imageFiles.length} images`, 'success');
+  } catch (error) {
+    console.error('Error loading directory:', error);
+    showStatus('Error loading directory', 'error');
+  }
+};
+
+// Load image at specific index
+const loadImageAtIndex = async (index) => {
+  if (index < 0 || index >= appState.imageFiles.length) {
+    return;
+  }
+
+  try {
+    appState.currentImageIndex = index;
+    elements.imageSlider.value = index;
+
+    const filePath = appState.imageFiles[index];
+    const result = await window.electronAPI.loadImage(filePath);
+
+    if (!result.success) {
+      showStatus(`Error loading image: ${result.error}`, 'error');
+      return;
+    }
+
+    await loadImageFromData(result.data, filePath);
+
+    // Update navigation buttons
+    elements.prevImageBtn.disabled = index === 0;
+    elements.nextImageBtn.disabled = index === appState.imageFiles.length - 1;
+  } catch (error) {
+    console.error('Error loading image at index:', error);
+    showStatus('Error loading image', 'error');
+  }
+};
+
+// Navigation functions
+const goToPreviousImage = () => {
+  if (appState.currentImageIndex > 0) {
+    loadImageAtIndex(appState.currentImageIndex - 1);
+  }
+};
+
+const goToNextImage = () => {
+  if (appState.currentImageIndex < appState.imageFiles.length - 1) {
+    loadImageAtIndex(appState.currentImageIndex + 1);
+  }
+};
+
+const onImageSliderChange = () => {
+  const index = parseInt(elements.imageSlider.value);
+  loadImageAtIndex(index);
 };
 
 // Apply banding
@@ -272,9 +386,15 @@ const updateSliderValues = () => {
 
 // Event listeners
 elements.loadImageBtn.addEventListener('click', loadImage);
+elements.loadDirectoryBtn.addEventListener('click', loadDirectory);
 elements.applyBtn.addEventListener('click', applyBanding);
 elements.saveBtn.addEventListener('click', savePairedImage);
 elements.resetBtn.addEventListener('click', resetParameters);
+
+// Navigation event listeners
+elements.prevImageBtn.addEventListener('click', goToPreviousImage);
+elements.nextImageBtn.addEventListener('click', goToNextImage);
+elements.imageSlider.addEventListener('input', onImageSliderChange);
 
 // Slider event listeners
 Object.values(elements.sliders).forEach(slider => {

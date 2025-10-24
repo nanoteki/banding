@@ -10,8 +10,24 @@
   <div class="container">
     <header>
       <h1>Image Banding Tool</h1>
-      <button id="loadImageBtn" class="btn btn-primary">Load Image</button>
+      <div class="header-buttons">
+        <button id="loadImageBtn" class="btn btn-primary">Load Image</button>
+        <button id="loadDirectoryBtn" class="btn btn-primary">Load Directory</button>
+      </div>
     </header>
+
+    <!-- Image Navigation (hidden by default) -->
+    <div id="imageNavigation" class="image-navigation" style="display: none;">
+      <div class="nav-info">
+        <span id="imageCounter">Image 1 of 1</span>
+        <span id="currentImageName">No image</span>
+      </div>
+      <div class="nav-controls">
+        <button id="prevImageBtn" class="btn btn-secondary">← Previous</button>
+        <input type="range" id="imageSlider" min="0" max="0" value="0" class="image-slider">
+        <button id="nextImageBtn" class="btn btn-secondary">Next →</button>
+      </div>
+    </div>
 
     <main>
       <div class="image-section">
