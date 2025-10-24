@@ -24,6 +24,7 @@ let appState = createAppState();
 const elements = {
   loadImageBtn: document.getElementById('loadImageBtn'),
   loadDirectoryBtn: document.getElementById('loadDirectoryBtn'),
+  reviewToolBtn: document.getElementById('reviewToolBtn'),
   applyBtn: document.getElementById('applyBtn'),
   saveBtn: document.getElementById('saveBtn'),
   resetBtn: document.getElementById('resetBtn'),
@@ -384,9 +385,15 @@ const updateSliderValues = () => {
   debouncedApplyBanding();
 };
 
+// Navigate to review tool
+const openReviewTool = () => {
+  window.location.href = 'review.html';
+};
+
 // Event listeners
 elements.loadImageBtn.addEventListener('click', loadImage);
 elements.loadDirectoryBtn.addEventListener('click', loadDirectory);
+elements.reviewToolBtn.addEventListener('click', openReviewTool);
 elements.applyBtn.addEventListener('click', applyBanding);
 elements.saveBtn.addEventListener('click', savePairedImage);
 elements.resetBtn.addEventListener('click', resetParameters);

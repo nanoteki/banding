@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Review Tool</title>
+  <link rel="stylesheet" href="review-styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Image Review Tool</h1>
+      <div class="header-buttons">
+        <button id="loadDirectoryBtn" class="btn btn-primary">Load Directory</button>
+        <button id="backToMainBtn" class="btn btn-secondary">Back to Banding Tool</button>
+      </div>
+    </header>
+
+    <div id="imageNavigation" class="image-navigation" style="display: none;">
+      <div class="nav-info">
+        <span id="imageCounter" class="image-counter">No images loaded</span>
+        <span id="currentImageName" class="image-name"></span>
+      </div>
+      <div class="nav-controls">
+        <button id="prevImageBtn" class="btn btn-nav" disabled>← Previous</button>
+        <input type="range" id="imageSlider" class="image-slider" min="0" max="0" value="0">
+        <button id="nextImageBtn" class="btn btn-nav" disabled>Next →</button>
+      </div>
+    </div>
+
+    <main>
+      <div class="image-section">
+        <div class="image-container">
+          <div class="image-wrapper">
+            <canvas id="imageCanvas"></canvas>
+            <div id="imagePlaceholder" class="placeholder">
+              <p>Load a directory to start reviewing images</p>
+              <p class="help-text">Use arrow keys to navigate, Delete to remove images</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-section">
+        <h2>Actions</h2>
+        
+        <div class="action-buttons">
+          <button id="deleteBtn" class="btn btn-danger" disabled>
+            <span class="btn-icon">🗑️</span>
+            Delete Image (Delete)
+          </button>
+          <button id="keepBtn" class="btn btn-success" disabled>
+            <span class="btn-icon">✓</span>
+            Keep & Next (→)
+          </button>
+        </div>
+
+        <div class="stats-section">
+          <h3>Session Stats</h3>
+          <div class="stat-item">
+            <span class="stat-label">Total Images:</span>
+            <span id="totalImages" class="stat-value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Reviewed:</span>
+            <span id="reviewedCount" class="stat-value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Deleted:</span>
+            <span id="deletedCount" class="stat-value">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Remaining:</span>
+            <span id="remainingCount" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="keyboard-shortcuts">
+          <h3>Keyboard Shortcuts</h3>
+          <div class="shortcut-item">
+            <kbd>←</kbd> <span>Previous image</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>→</kbd> <span>Next image / Keep</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>Delete</kbd> <span>Delete current image</span>
+          </div>
+        </div>
+
+        <div id="statusMessage" class="status-message"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="review-renderer.js"></script>
+</body>
+</html>
+

@@ -5,6 +5,7 @@ window.electronAPI = {
   openFile: () => ipcRenderer.invoke('dialog:openFile'),
   openDirectory: () => ipcRenderer.invoke('dialog:openDirectory'),
   loadImage: (filePath) => ipcRenderer.invoke('file:loadImage', filePath),
-  saveFile: (imageData) => ipcRenderer.invoke('dialog:saveFile', imageData)
+  saveFile: (imageData) => ipcRenderer.invoke('dialog:saveFile', imageData),
+  deleteImage: (filePath) => ipcRenderer.invoke('file:deleteImage', filePath)
 };
 

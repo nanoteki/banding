@@ -106,14 +106,24 @@ ipcMain.handle('dialog:saveFile', async (event, imageData) => {
     ],
     defaultPath: 'banded-image.png'
   });
-  
+
   if (!result.canceled && result.filePath) {
     // imageData is expected to be a base64 string
     const base64Data = imageData.replace(/^data:image\/png;base64,/, '');
     fs.writeFileSync(result.filePath, Buffer.from(base64Data, 'base64'));
     return { success: true, path: result.filePath };
   }
-  
+
   return { success: false };
+});
+
+// Delete a specific image file
+ipcMain.handle('file:deleteImage', async (event, filePath) => {
+  try {
+    fs.unlinkSync(filePath);
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
 });
 
