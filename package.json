@@ -4,8 +4,8 @@
   "description": "Desktop app for applying banding effects to images",
   "main": "src/main.js",
   "scripts": {
-    "start": "electron .",
-    "dev": "electron . --dev"
+    "start": "electron . --disable-gpu-sandbox --use-angle=default",
+    "dev": "electron . --dev --disable-gpu-sandbox --use-angle=default"
   },
   "keywords": ["electron", "image", "banding"],
   "author": "",
