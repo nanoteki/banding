@@ -15,15 +15,15 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: 20px;
+  padding: 15px;
 }
 
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 15px;
+  margin-bottom: 15px;
+  padding-bottom: 12px;
   border-bottom: 2px solid #333;
 }
 
@@ -34,9 +34,9 @@ h1 {
 }
 
 h3 {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   color: #fff;
 }
 
@@ -50,7 +50,8 @@ main {
 .image-section {
   flex: 2;
   display: flex;
-  gap: 20px;
+  flex-direction: column;
+  gap: 15px;
   overflow: hidden;
 }
 
@@ -60,25 +61,26 @@ main {
   flex-direction: column;
   background: #2a2a2a;
   border-radius: 8px;
-  padding: 15px;
+  padding: 10px;
   overflow: hidden;
+  min-height: 0;
 }
 
 .image-wrapper {
   flex: 1;
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   background: #1a1a1a;
   border-radius: 4px;
   overflow: auto;
+  min-height: 0;
 }
 
 canvas {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  width: 100%;
+  height: auto;
   display: none;
 }
 
