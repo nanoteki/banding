@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Banding Tool</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Image Banding Tool</h1>
+      <button id="loadImageBtn" class="btn btn-primary">Load Image</button>
+    </header>
+
+    <main>
+      <div class="image-section">
+        <div class="image-container">
+          <h3>Original Image</h3>
+          <div class="image-wrapper">
+            <canvas id="originalCanvas"></canvas>
+            <div id="originalPlaceholder" class="placeholder">
+              <p>No image loaded</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="image-container">
+          <h3>Banded Preview</h3>
+          <div class="image-wrapper">
+            <canvas id="bandedCanvas"></canvas>
+            <div id="bandedPlaceholder" class="placeholder">
+              <p>No image loaded</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-section">
+        <h3>Banding Parameters</h3>
+        
+        <div class="control-group">
+          <label for="kLumaSlider">
+            Luma Clusters (k_luma): <span id="kLumaValue">16</span>
+          </label>
+          <input type="range" id="kLumaSlider" min="4" max="48" value="16" step="1">
+          <p class="help-text">Lower values = more banding (4-48)</p>
+        </div>
+
+        <div class="control-group">
+          <label for="kChromaRatioSlider">
+            Chroma Ratio (k_chroma_ratio): <span id="kChromaRatioValue">0.50</span>
+          </label>
+          <input type="range" id="kChromaRatioSlider" min="0.1" max="1.0" value="0.5" step="0.05">
+          <p class="help-text">Ratio of chroma to luma clusters (0.1-1.0)</p>
+        </div>
+
+        <div class="control-group">
+          <label for="detailPercentileSlider">
+            Detail Percentile: <span id="detailPercentileValue">35</span>
+          </label>
+          <input type="range" id="detailPercentileSlider" min="0" max="100" value="35" step="5">
+          <p class="help-text">Threshold for detail preservation (0-100)</p>
+        </div>
+
+        <div class="control-group">
+          <label for="lumaDitherSlider">
+            Luma Dither Strength: <span id="lumaDitherValue">1.5</span>
+          </label>
+          <input type="range" id="lumaDitherSlider" min="0" max="5" value="1.5" step="0.1">
+          <p class="help-text">Amount of noise for luma (0-5)</p>
+        </div>
+
+        <div class="control-group">
+          <label for="chromaDitherSlider">
+            Chroma Dither Strength: <span id="chromaDitherValue">0.8</span>
+          </label>
+          <input type="range" id="chromaDitherSlider" min="0" max="5" value="0.8" step="0.1">
+          <p class="help-text">Amount of noise for chroma (0-5)</p>
+        </div>
+
+        <div class="control-group">
+          <label for="postBlurSlider">
+            Post-Quantization Blur: <span id="postBlurValue">0.5</span>
+          </label>
+          <input type="range" id="postBlurSlider" min="0" max="3" value="0.5" step="0.1">
+          <p class="help-text">Blur strength after quantization (0-3)</p>
+        </div>
+
+        <div class="button-group">
+          <button id="applyBtn" class="btn btn-primary" disabled>Apply Banding</button>
+          <button id="saveBtn" class="btn btn-success" disabled>Save Paired Image</button>
+          <button id="resetBtn" class="btn btn-secondary" disabled>Reset Parameters</button>
+        </div>
+
+        <div id="statusMessage" class="status-message"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="utils/imageProcessing.js"></script>
+  <script src="utils/colorConversion.js"></script>
+  <script src="utils/kmeans.js"></script>
+  <script src="banding.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
+

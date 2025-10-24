@@ -1,0 +1,20 @@
+{
+  "name": "banding-electron",
+  "version": "1.0.0",
+  "description": "Desktop app for applying banding effects to images",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": ["electron", "image", "banding"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0"
+  },
+  "dependencies": {
+    "ml-kmeans": "^6.0.0"
+  }
+}
+
