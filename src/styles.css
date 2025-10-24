@@ -38,6 +38,39 @@ h3 {
   font-weight: 500;
   margin-bottom: 8px;
   color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.processing-indicator {
+  font-size: 12px;
+  color: #4a9eff;
+  font-weight: 400;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.processing-indicator.active {
+  opacity: 1;
+}
+
+.processing-indicator.active::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #4a9eff;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 main {

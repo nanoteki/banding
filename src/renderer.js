@@ -27,6 +27,7 @@ const elements = {
   originalPlaceholder: document.getElementById('originalPlaceholder'),
   bandedPlaceholder: document.getElementById('bandedPlaceholder'),
   statusMessage: document.getElementById('statusMessage'),
+  processingIndicator: document.getElementById('processingIndicator'),
   sliders: {
     kLuma: document.getElementById('kLumaSlider'),
     kChromaRatio: document.getElementById('kChromaRatioSlider'),
@@ -43,6 +44,24 @@ const elements = {
     chromaDither: document.getElementById('chromaDitherValue'),
     postBlur: document.getElementById('postBlurValue')
   }
+};
+
+// Debounce utility
+let debounceTimer = null;
+const debounce = (func, delay) => {
+  return (...args) => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => func(...args), delay);
+  };
+};
+
+// Show/hide processing indicator
+const showProcessing = () => {
+  elements.processingIndicator.classList.add('active');
+};
+
+const hideProcessing = () => {
+  elements.processingIndicator.classList.remove('active');
 };
 
 // Utility functions
@@ -102,12 +121,15 @@ const loadImage = async () => {
       
       appState.originalImageData = ctx.getImageData(0, 0, img.width, img.height);
       appState.bandedImageData = null;
-      
+
       displayImage(elements.originalCanvas, appState.originalImageData, elements.originalPlaceholder);
       clearCanvas(elements.bandedCanvas, elements.bandedPlaceholder);
-      
+
       updateButtonStates();
       showStatus('Image loaded successfully', 'success');
+
+      // Auto-apply banding with default parameters
+      debouncedApplyBanding();
     };
     
     img.onerror = () => {
@@ -127,11 +149,12 @@ const applyBanding = () => {
     showStatus('Please load an image first', 'error');
     return;
   }
-  
+
   try {
+    showProcessing();
     showStatus('Applying banding...', 'info');
     elements.applyBtn.disabled = true;
-    
+
     // Use setTimeout to allow UI to update
     setTimeout(() => {
       try {
@@ -147,11 +170,13 @@ const applyBanding = () => {
         displayImage(elements.bandedCanvas, appState.bandedImageData, elements.bandedPlaceholder);
         updateButtonStates();
         showStatus('Banding applied successfully', 'success');
+        hideProcessing();
       } catch (error) {
         console.error('Error applying banding:', error);
         console.error('Error stack:', error.stack);
         showStatus('Error applying banding: ' + error.message, 'error');
         elements.applyBtn.disabled = false;
+        hideProcessing();
       }
     }, 100);
   } catch (error) {
@@ -201,17 +226,29 @@ const savePairedImage = async () => {
 // Reset parameters
 const resetParameters = () => {
   const defaults = createAppState().parameters;
-  
+
   elements.sliders.kLuma.value = defaults.kLuma;
   elements.sliders.kChromaRatio.value = defaults.kChromaRatio;
   elements.sliders.detailPercentile.value = defaults.detailPercentile;
   elements.sliders.lumaDither.value = defaults.lumaDitherStrength;
   elements.sliders.chromaDither.value = defaults.chromaDitherStrength;
   elements.sliders.postBlur.value = defaults.postQuantBlurStrength;
-  
+
   updateSliderValues();
   showStatus('Parameters reset to defaults', 'info');
+
+  // Auto-apply with reset values
+  if (appState.originalImageData) {
+    debouncedApplyBanding();
+  }
 };
+
+// Auto-apply banding with debounce (waits 3 seconds after user stops adjusting)
+const debouncedApplyBanding = debounce(() => {
+  if (appState.originalImageData) {
+    applyBanding();
+  }
+}, 3000);
 
 // Update slider values
 const updateSliderValues = () => {
@@ -221,13 +258,16 @@ const updateSliderValues = () => {
   appState.parameters.lumaDitherStrength = parseFloat(elements.sliders.lumaDither.value);
   appState.parameters.chromaDitherStrength = parseFloat(elements.sliders.chromaDither.value);
   appState.parameters.postQuantBlurStrength = parseFloat(elements.sliders.postBlur.value);
-  
+
   elements.values.kLuma.textContent = appState.parameters.kLuma;
   elements.values.kChromaRatio.textContent = appState.parameters.kChromaRatio.toFixed(2);
   elements.values.detailPercentile.textContent = appState.parameters.detailPercentile;
   elements.values.lumaDither.textContent = appState.parameters.lumaDitherStrength.toFixed(1);
   elements.values.chromaDither.textContent = appState.parameters.chromaDitherStrength.toFixed(1);
   elements.values.postBlur.textContent = appState.parameters.postQuantBlurStrength.toFixed(1);
+
+  // Auto-apply banding after user stops adjusting sliders
+  debouncedApplyBanding();
 };
 
 // Event listeners
